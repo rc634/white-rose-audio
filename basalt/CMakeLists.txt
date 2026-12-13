@@ -9,16 +9,16 @@
 # -DWRA_COPY_PLUGINS=ON to turn it on (or OFF anywhere).
 # JUCE is downloaded on the first configure; or point at a copy: -DJUCE_DIR=/path/to/JUCE
 cmake_minimum_required(VERSION 3.22)
+# Mac: macOS 11 or newer, Apple Silicon and Intel in one. These must come before project(),
+# which otherwise fills them in with this machine's own (ignored on other systems).
+set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minimum macOS version")
+set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "Mac architectures to build")
 project(Basalt VERSION 0.1.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # Windows: the C++ runtime built in, so the plugins run without the Visual C++ redistributable
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
-if(APPLE)
-    set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "")
-    set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "")
-endif()
 
 set(JUCE_DIR "" CACHE PATH "A local copy of JUCE (leave empty to download it)")
 if(JUCE_DIR)
