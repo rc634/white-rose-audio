@@ -108,8 +108,8 @@ to use a local JUCE. The offline test benches are `build/bass_test` and `build/t
 On Linux, install JUCE's build dependencies first (Debian / Ubuntu names):
 
     sudo apt install build-essential cmake git libasound2-dev libjack-jackd2-dev libfreetype-dev libfontconfig1-dev \
-      libx11-dev libxcomposite-dev libxcursor-dev libxext-dev libxinerama-dev libxrandr-dev libxrender-dev \
-      libglu1-mesa-dev mesa-common-dev
+      libx11-dev libxcomposite-dev libxcursor-dev libxext-dev libxinerama-dev libxrandr-dev libxrender-dev libxi-dev \
+      libegl-dev libglu1-mesa-dev mesa-common-dev
 
 GitHub Actions builds both plugins on all three systems for every push (the zips are under **Actions**).
 Pushing a version tag publishes a release with them:
