@@ -1,4 +1,4 @@
-// Tokki Tape: a tape echo / looper. Plain C++17, no JUCE.
+// White Rose Tape: a tape echo / looper. Plain C++17, no JUCE.
 //
 // Each tape is a loop of tape running past a record head and, a little further
 // on, a play head. The time between the two heads is the echo; turning TIME is

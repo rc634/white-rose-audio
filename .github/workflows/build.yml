@@ -1,5 +1,6 @@
 # Builds Basalt and White Rose Tape on Mac, Windows and Linux for every push and pull request,
-# runs each plugin's offline test bench, and keeps the zips (under the run's Artifacts).
+# runs each plugin's offline test bench, checks the VST3 with pluginval (and the AU with auval
+# on a Mac), and keeps the zips (under the run's Artifacts).
 # Pushing a tag v* also publishes a GitHub release with the six zips.
 name: Build
 
@@ -29,12 +30,14 @@ jobs:
             product: Basalt
             bench: bass_test
             bench_args: ''
+            au_codes: aufx Tbsl Tokk
           - plugin: tape
             name: White-Rose-Tape
-            target: TokkiTape
-            product: Tokki Tape
+            target: WhiteRoseTape
+            product: White Rose Tape
             bench: tape_test
             bench_args: measure
+            au_codes: aufx Ttap Tokk
 
     steps:
       - uses: actions/checkout@v7
@@ -45,7 +48,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libasound2-dev libjack-jackd2-dev libfreetype-dev libfontconfig1-dev \
             libx11-dev libxcomposite-dev libxcursor-dev libxext-dev libxinerama-dev libxrandr-dev \
-            libxrender-dev libxi-dev libegl-dev libglu1-mesa-dev mesa-common-dev
+            libxrender-dev libxi-dev libegl-dev libglu1-mesa-dev mesa-common-dev xvfb
 
       - name: Configure
         run: cmake -S ${{ matrix.plugin }} -B build -DCMAKE_BUILD_TYPE=Release -DWRA_COPY_PLUGINS=OFF
@@ -58,6 +61,28 @@ jobs:
         run: |
           exe=$(find build -maxdepth 2 -type f \( -name '${{ matrix.bench }}' -o -name '${{ matrix.bench }}.exe' \) | head -n 1)
           "$exe" ${{ matrix.bench_args }}
+
+      - name: Check the VST3 (pluginval)
+        shell: bash
+        env:
+          VST3: build/${{ matrix.target }}_artefacts/Release/VST3/${{ matrix.product }}.vst3
+        run: |
+          curl -sSLo pluginval.zip "https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_${RUNNER_OS}.zip"
+          if [ "$RUNNER_OS" = Windows ]; then 7z x -y -opluginval-bin pluginval.zip > /dev/null; else unzip -q pluginval.zip -d pluginval-bin; fi
+          case "$RUNNER_OS" in
+            macOS)   pv=(pluginval-bin/pluginval.app/Contents/MacOS/pluginval) ;;
+            Windows) pv=(pluginval-bin/pluginval.exe) ;;
+            Linux)   pv=(xvfb-run -a pluginval-bin/pluginval) ;;
+          esac
+          "${pv[@]}" --strictness-level 5 --validate-in-process --validate "$VST3"
+
+      - name: Check the AU (auval)
+        if: runner.os == 'macOS'
+        run: |
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R "build/${{ matrix.target }}_artefacts/Release/AU/${{ matrix.product }}.component" ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar || true
+          auval -v ${{ matrix.au_codes }}
 
       - name: Package
         shell: bash

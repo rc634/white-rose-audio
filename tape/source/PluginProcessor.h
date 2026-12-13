@@ -6,9 +6,9 @@
 
 #include "dsp/TapeEngine.h"
 
-class TokkiTapeProcessor final : public juce::AudioProcessor {
+class WhiteRoseTapeProcessor final : public juce::AudioProcessor {
 public:
-    TokkiTapeProcessor();
+    WhiteRoseTapeProcessor();
 
     void prepareToPlay(double sampleRate, int samplesPerBlock) override;
     void releaseResources() override {}
@@ -53,5 +53,5 @@ private:
     std::array<std::atomic<float>, 2> level_{}, speed_{}, duck_{};
     double rate_ = 48000.0;
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(TokkiTapeProcessor)
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(WhiteRoseTapeProcessor)
 };

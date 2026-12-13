@@ -18,7 +18,7 @@ juce::String format(float v, const juce::String& unit) {
 
 }  // namespace
 
-juce::AudioProcessorValueTreeState::ParameterLayout TokkiTapeProcessor::makeLayout() {
+juce::AudioProcessorValueTreeState::ParameterLayout WhiteRoseTapeProcessor::makeLayout() {
     juce::AudioProcessorValueTreeState::ParameterLayout layout;
     for (const tape::ParamInfo& p : tape::kParams) {
         const juce::String unit(p.unit);
@@ -37,21 +37,21 @@ juce::AudioProcessorValueTreeState::ParameterLayout TokkiTapeProcessor::makeLayo
     return layout;
 }
 
-TokkiTapeProcessor::TokkiTapeProcessor()
+WhiteRoseTapeProcessor::WhiteRoseTapeProcessor()
     : AudioProcessor(BusesProperties()
                          .withInput("Input", juce::AudioChannelSet::stereo(), true)
                          .withOutput("Output", juce::AudioChannelSet::stereo(), true)),
-      params(*this, nullptr, "TokkiTape", makeLayout()) {
+      params(*this, nullptr, "TokkiTape", makeLayout()) {   // "TokkiTape": the saved state's tag, kept so projects saved before the rename still load
     for (int i = 0; i < tape::NumParams; ++i)
         raw_[std::size_t(i)] = params.getRawParameterValue(tape::kParams[std::size_t(i)].id);
 }
 
-void TokkiTapeProcessor::prepareToPlay(double sampleRate, int) {
+void WhiteRoseTapeProcessor::prepareToPlay(double sampleRate, int) {
     rate_ = sampleRate;
     engine_.prepare(sampleRate);
 }
 
-bool TokkiTapeProcessor::isBusesLayoutSupported(const BusesLayout& layouts) const {
+bool WhiteRoseTapeProcessor::isBusesLayoutSupported(const BusesLayout& layouts) const {
     // mono -> mono (one tape), mono -> stereo and stereo -> stereo (two tapes)
     const auto in = layouts.getMainInputChannelSet(), out = layouts.getMainOutputChannelSet();
     if (out == juce::AudioChannelSet::mono()) return in == juce::AudioChannelSet::mono();
@@ -60,7 +60,7 @@ bool TokkiTapeProcessor::isBusesLayoutSupported(const BusesLayout& layouts) cons
     return false;
 }
 
-void TokkiTapeProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer&) {
+void WhiteRoseTapeProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer&) {
     juce::ScopedNoDenormals noDenormals;
     for (int i = 0; i < tape::NumParams; ++i) engine_.setParam(i, raw_[std::size_t(i)]->load(std::memory_order_relaxed));
     const int n = buffer.getNumSamples();
@@ -78,15 +78,15 @@ void TokkiTapeProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Mi
     }
 }
 
-juce::AudioProcessorEditor* TokkiTapeProcessor::createEditor() { return new TokkiTapeEditor(*this); }
+juce::AudioProcessorEditor* WhiteRoseTapeProcessor::createEditor() { return new WhiteRoseTapeEditor(*this); }
 
-void TokkiTapeProcessor::getStateInformation(juce::MemoryBlock& destData) {
+void WhiteRoseTapeProcessor::getStateInformation(juce::MemoryBlock& destData) {
     if (auto xml = params.copyState().createXml()) copyXmlToBinary(*xml, destData);
 }
 
-void TokkiTapeProcessor::setStateInformation(const void* data, int sizeInBytes) {
+void WhiteRoseTapeProcessor::setStateInformation(const void* data, int sizeInBytes) {
     if (auto xml = getXmlFromBinary(data, sizeInBytes))
         if (xml->hasTagName(params.state.getType())) params.replaceState(juce::ValueTree::fromXml(*xml));
 }
 
-juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new TokkiTapeProcessor(); }
+juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new WhiteRoseTapeProcessor(); }

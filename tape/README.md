@@ -55,9 +55,9 @@ cmake --build build --config Release -j
 ```
 
 The first configure downloads JUCE. The plugins land in
-`build/TokkiTape_artefacts/Release/` (`VST3/`, and `AU/` on a Mac).
+`build/WhiteRoseTape_artefacts/Release/` (`VST3/`, and `AU/` on a Mac).
 
-- **Windows:** copy `Tokki Tape.vst3` into `C:\Program Files\Common Files\VST3\`
+- **Windows:** copy `White Rose Tape.vst3` into `C:\Program Files\Common Files\VST3\`
   (or configure with `-DWRA_COPY_PLUGINS=ON` from an admin prompt to have the build do it).
 - **Linux:** the VST3 is copied into `~/.vst3/`. Install JUCE's build
   dependencies first; see the [top-level README](../README.md#building-from-source).
@@ -129,5 +129,7 @@ tools/tape_test.cpp        measure | render <dir>  (cmake --build build --target
 
 ## Name
 
-The maker is **White Rose Audio**, and hosts list this plugin as **White Rose Tape**. The files on disk and the plugin's
-identity codes keep their old names (`Tokki Tape.vst3`, `Tokki Tape.component`, manufacturer `Tokk`), so projects saved before the rename still open.
+The maker is **White Rose Audio** and the plugin is **White Rose Tape** (it began as Tokki Tape). Its identity codes
+(manufacturer `Tokk`, plugin `Ttap`) and its saved state's tag (`TokkiTape`) keep the old name, so projects saved before
+the rename still open. If an old `Tokki Tape.component` or `Tokki Tape.vst3` is installed, delete it: two plugins with the
+same codes confuse hosts.

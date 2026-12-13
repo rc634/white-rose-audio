@@ -18,8 +18,6 @@ Get the zip for your system from **[Releases](https://github.com/rc634/white-ros
 `Basalt-macOS.zip`, `Basalt-Windows.zip`, `Basalt-Linux.zip`, and the same three for `White-Rose-Tape`.
 Then follow the steps for your system.
 
-(The tape's files are called `Tokki Tape`, its old name; your DAW lists it as **White Rose Tape**.)
-
 ## Mac
 
 Logic, GarageBand, Ableton Live, Reaper, and any other AU or VST3 host. Apple Silicon and Intel, macOS 11 or newer.

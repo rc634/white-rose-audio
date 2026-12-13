@@ -42,7 +42,7 @@ int tapeOf(int param) { return param >= tape::WetB && param <= tape::CrossB ? 1 
 
 // ============================================================================ setup
 
-TokkiTapeEditor::TokkiTapeEditor(TokkiTapeProcessor& p)
+WhiteRoseTapeEditor::WhiteRoseTapeEditor(WhiteRoseTapeProcessor& p)
     : AudioProcessorEditor(p), proc_(p),
       canvas_(juce::Image::ARGB, kWidth, kHeight, true, juce::SoftwareImageType()) {
     wasStereo_ = proc_.isStereo();
@@ -56,16 +56,16 @@ TokkiTapeEditor::TokkiTapeEditor(TokkiTapeProcessor& p)
     startTimerHz(30);
 }
 
-TokkiTapeEditor::~TokkiTapeEditor() {
+WhiteRoseTapeEditor::~WhiteRoseTapeEditor() {
     stopTimer();
     if (dragParam_ >= 0) param(dragParam_)->endChangeGesture();
 }
 
-juce::RangedAudioParameter* TokkiTapeEditor::param(int id) const {
+juce::RangedAudioParameter* WhiteRoseTapeEditor::param(int id) const {
     return proc_.params.getParameter(tape::kParams[std::size_t(id)].id);
 }
 
-std::vector<int> TokkiTapeEditor::scales() const {
+std::vector<int> WhiteRoseTapeEditor::scales() const {
     int w = 1920, h = 1080;
     if (auto* d = juce::Desktop::getInstance().getDisplays().getPrimaryDisplay()) {
         w = d->userBounds.getWidth();
@@ -78,7 +78,7 @@ std::vector<int> TokkiTapeEditor::scales() const {
     return out;
 }
 
-void TokkiTapeEditor::layout() {
+void WhiteRoseTapeEditor::layout() {
     hots_.clear();
     hover_ = -1;
     hots_.push_back({Hot::Size, kSizeKey, 0});
@@ -95,14 +95,14 @@ void TokkiTapeEditor::layout() {
 
 // ============================================================================ the mouse
 
-const TokkiTapeEditor::Hot* TokkiTapeEditor::hotAt(juce::Point<int> screen) const {
+const WhiteRoseTapeEditor::Hot* WhiteRoseTapeEditor::hotAt(juce::Point<int> screen) const {
     const juce::Point<int> p{screen.x * kWidth / juce::jmax(1, getWidth()), screen.y * kHeight / juce::jmax(1, getHeight())};
     for (const Hot& h : hots_)
         if (h.r.contains(p)) return &h;
     return nullptr;
 }
 
-void TokkiTapeEditor::setLinked(int id, float v) {
+void WhiteRoseTapeEditor::setLinked(int id, float v) {
     param(id)->setValueNotifyingHost(v);
     const bool linked = proc_.isStereo() && param(tape::Link)->getValue() > 0.5f;
     if (linked && id != tape::Link) {
@@ -111,14 +111,14 @@ void TokkiTapeEditor::setLinked(int id, float v) {
     }
 }
 
-void TokkiTapeEditor::mouseMove(const juce::MouseEvent& e) {
+void WhiteRoseTapeEditor::mouseMove(const juce::MouseEvent& e) {
     const Hot* h = hotAt(e.getPosition());
     hover_ = h ? int(h - hots_.data()) : -1;
 }
 
-void TokkiTapeEditor::mouseExit(const juce::MouseEvent&) { if (dragParam_ < 0) hover_ = -1; }
+void WhiteRoseTapeEditor::mouseExit(const juce::MouseEvent&) { if (dragParam_ < 0) hover_ = -1; }
 
-void TokkiTapeEditor::mouseDown(const juce::MouseEvent& e) {
+void WhiteRoseTapeEditor::mouseDown(const juce::MouseEvent& e) {
     const Hot* h = hotAt(e.getPosition());
     if (h == nullptr) return;
     switch (h->kind) {
@@ -156,7 +156,7 @@ void TokkiTapeEditor::mouseDown(const juce::MouseEvent& e) {
     }
 }
 
-void TokkiTapeEditor::mouseDrag(const juce::MouseEvent& e) {
+void WhiteRoseTapeEditor::mouseDrag(const juce::MouseEvent& e) {
     if (dragParam_ < 0) return;
     const float scale = float(getWidth()) / float(kWidth);
     const float moved = float((dragFrom_.y - e.y) + (e.x - dragFrom_.x)) / (90.f * scale);
@@ -164,7 +164,7 @@ void TokkiTapeEditor::mouseDrag(const juce::MouseEvent& e) {
     setLinked(dragParam_, juce::jlimit(0.f, 1.f, dragStart_ + moved * fine));
 }
 
-void TokkiTapeEditor::mouseUp(const juce::MouseEvent& e) {
+void WhiteRoseTapeEditor::mouseUp(const juce::MouseEvent& e) {
     if (dragParam_ >= 0) {
         param(dragParam_)->endChangeGesture();
         dragParam_ = -1;
@@ -172,7 +172,7 @@ void TokkiTapeEditor::mouseUp(const juce::MouseEvent& e) {
     mouseMove(e);
 }
 
-void TokkiTapeEditor::mouseDoubleClick(const juce::MouseEvent& e) {
+void WhiteRoseTapeEditor::mouseDoubleClick(const juce::MouseEvent& e) {
     const Hot* h = hotAt(e.getPosition());
     if (h == nullptr || h->kind != Hot::Knob) return;
     auto* p = param(h->index);
@@ -181,7 +181,7 @@ void TokkiTapeEditor::mouseDoubleClick(const juce::MouseEvent& e) {
     p->endChangeGesture();
 }
 
-void TokkiTapeEditor::mouseWheelMove(const juce::MouseEvent& e, const juce::MouseWheelDetails& w) {
+void WhiteRoseTapeEditor::mouseWheelMove(const juce::MouseEvent& e, const juce::MouseWheelDetails& w) {
     const Hot* h = hotAt(e.getPosition());
     if (h == nullptr || h->kind != Hot::Knob || dragParam_ >= 0) return;
     auto* p = param(h->index);
@@ -193,7 +193,7 @@ void TokkiTapeEditor::mouseWheelMove(const juce::MouseEvent& e, const juce::Mous
 
 // ============================================================================ animation
 
-void TokkiTapeEditor::timerCallback() {
+void WhiteRoseTapeEditor::timerCallback() {
     now_ = juce::Time::getMillisecondCounterHiRes() * 0.001;
     const float dt = float(juce::jlimit(0.0, 0.2, now_ - last_));
     last_ = now_;
@@ -214,7 +214,7 @@ void TokkiTapeEditor::timerCallback() {
     repaint();
 }
 
-juce::String TokkiTapeEditor::readout() const {
+juce::String WhiteRoseTapeEditor::readout() const {
     const int h = dragParam_ >= 0 ? -2 : hover_;
     int id = dragParam_;
     if (h >= 0) {
@@ -235,27 +235,27 @@ juce::String TokkiTapeEditor::readout() const {
 
 // ============================================================================ drawing: pixels
 
-void TokkiTapeEditor::put(int x, int y, std::uint32_t c) {
+void WhiteRoseTapeEditor::put(int x, int y, std::uint32_t c) {
     if (x >= 0 && y >= 0 && x < kWidth && y < kHeight)
         *reinterpret_cast<std::uint32_t*>(pixels_ + y * stride_ + x * 4) = c;
 }
 
-std::uint32_t TokkiTapeEditor::get(int x, int y) const {
+std::uint32_t WhiteRoseTapeEditor::get(int x, int y) const {
     if (x < 0 || y < 0 || x >= kWidth || y >= kHeight) return 0;
     return *reinterpret_cast<const std::uint32_t*>(pixels_ + y * stride_ + x * 4);
 }
 
-void TokkiTapeEditor::fill(int x, int y, int w, int h, std::uint32_t c) {
+void WhiteRoseTapeEditor::fill(int x, int y, int w, int h, std::uint32_t c) {
     for (int j = y; j < y + h; ++j)
         for (int i = x; i < x + w; ++i) put(i, j, c);
 }
 
-void TokkiTapeEditor::frame(int x, int y, int w, int h, std::uint32_t c) {
+void WhiteRoseTapeEditor::frame(int x, int y, int w, int h, std::uint32_t c) {
     fill(x, y, w, 1, c); fill(x, y + h - 1, w, 1, c);
     fill(x, y, 1, h, c); fill(x + w - 1, y, 1, h, c);
 }
 
-int TokkiTapeEditor::textWidth(const juce::String& s, bool big) {
+int WhiteRoseTapeEditor::textWidth(const juce::String& s, bool big) {
     int w = 0;
     for (auto ch : s.toUpperCase()) {
         const Glyph* g = big ? findGlyph(kBigFont, std::size(kBigFont), ch) : findGlyph(kTinyFont, std::size(kTinyFont), ch);
@@ -264,7 +264,7 @@ int TokkiTapeEditor::textWidth(const juce::String& s, bool big) {
     return std::max(0, w - 1);
 }
 
-int TokkiTapeEditor::text(int x, int y, const juce::String& s, std::uint32_t c, bool big) {
+int WhiteRoseTapeEditor::text(int x, int y, const juce::String& s, std::uint32_t c, bool big) {
     for (auto ch : s.toUpperCase()) {
         const Glyph* g = big ? findGlyph(kBigFont, std::size(kBigFont), ch) : findGlyph(kTinyFont, std::size(kTinyFont), ch);
         if (g == nullptr) { x += big ? 4 : 3; continue; }
@@ -279,7 +279,7 @@ int TokkiTapeEditor::text(int x, int y, const juce::String& s, std::uint32_t c, 
 
 // ============================================================================ drawing: parts
 
-void TokkiTapeEditor::knob(int cx, int cy, int id, bool big, bool live) {
+void WhiteRoseTapeEditor::knob(int cx, int cy, int id, bool big, bool live) {
     const float v = param(id)->getValue();
     const bool active = dragParam_ == id ||
                         (hover_ >= 0 && hots_[std::size_t(hover_)].kind == Hot::Knob && hots_[std::size_t(hover_)].index == id);
@@ -315,7 +315,7 @@ void TokkiTapeEditor::knob(int cx, int cy, int id, bool big, bool live) {
 
 // A reel seen face on: a silver flange with three windows onto the tape wound
 // on the hub (`pack` 0..1: how full), turned by `angle`.
-void TokkiTapeEditor::reel(int cx, int cy, float angle, float pack, int t, bool live) {
+void WhiteRoseTapeEditor::reel(int cx, int cy, float angle, float pack, int t, bool live) {
     constexpr float R = 24.f;
     const float hub = 5.f, packR = hub + 2.f + pack * (R - hub - 4.f);
     const float age = param(tape::AgeA + t * tape::kPerTape)->getValue();
@@ -348,7 +348,7 @@ void TokkiTapeEditor::reel(int cx, int cy, float angle, float pack, int t, bool 
         }
 }
 
-void TokkiTapeEditor::drawCase() {
+void WhiteRoseTapeEditor::drawCase() {
     fill(0, 0, kWidth, kHeight, INK);
     for (int side = 0; side < 2; ++side) {                              // wooden cheeks
         const int x0 = side == 0 ? 0 : kWidth - 9;
@@ -387,7 +387,7 @@ void TokkiTapeEditor::drawCase() {
     fill(16, 23, kWidth - 32, 1, dusk[3]);
 }
 
-void TokkiTapeEditor::drawTop() {
+void WhiteRoseTapeEditor::drawTop() {
     text(20, 6, "WHITE ROSE", stone[5], false);
     text(20, 12, "AUDIO", stone[5], false);
     text(63, 8, "TAPE", INK, true);
@@ -426,7 +426,7 @@ void TokkiTapeEditor::drawTop() {
     text(370, 15, "ON", dusk[3], false);
 }
 
-void TokkiTapeEditor::drawDeck(int t) {
+void WhiteRoseTapeEditor::drawDeck(int t) {
     const int x0 = kDeckX[t], y0 = kDeckY;
     const bool live = deckLive(t);
     const int base = t * tape::kPerTape;
@@ -505,7 +505,7 @@ void TokkiTapeEditor::drawDeck(int t) {
     }
 }
 
-void TokkiTapeEditor::paint(juce::Graphics& g) {
+void WhiteRoseTapeEditor::paint(juce::Graphics& g) {
     {
         juce::Image::BitmapData bits(canvas_, juce::Image::BitmapData::readWrite);
         pixels_ = bits.data;

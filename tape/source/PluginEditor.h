@@ -18,10 +18,10 @@
 //   knobs   per tape: TIME, FEEDBACK, AGE / WET, DRY, XTALK / DUCK, LOW CUT,
 //           HIGH CUT. On a mono track
 //           the second deck is covered: one tape.
-class TokkiTapeEditor final : public juce::AudioProcessorEditor, private juce::Timer {
+class WhiteRoseTapeEditor final : public juce::AudioProcessorEditor, private juce::Timer {
 public:
-    explicit TokkiTapeEditor(TokkiTapeProcessor&);
-    ~TokkiTapeEditor() override;
+    explicit WhiteRoseTapeEditor(WhiteRoseTapeProcessor&);
+    ~WhiteRoseTapeEditor() override;
 
     void paint(juce::Graphics&) override;
     void mouseMove(const juce::MouseEvent&) override;
@@ -62,7 +62,7 @@ private:
     void drawTop();
     void drawDeck(int tape);
 
-    TokkiTapeProcessor& proc_;
+    WhiteRoseTapeProcessor& proc_;
     juce::Image canvas_;
     std::uint8_t* pixels_ = nullptr;
     int stride_ = 0;
@@ -75,5 +75,5 @@ private:
     std::array<float, 2> angle_{}, level_{};
     bool wasStereo_ = true;
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(TokkiTapeEditor)
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(WhiteRoseTapeEditor)
 };
